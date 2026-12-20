@@ -1,0 +1,36 @@
+name: DAST
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  dast:
+    name: Deploy staging + ZAP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy staging (Docker Compose)
+        run: |
+          cat > docker-compose.staging.yml <<'EOF'
+          services:
+            app:
+              image: ghcr.io/marwa-77/devsecops-projet:${{ github.sha }}
+              ports:
+                - "3000:3000"
+          EOF
+          docker build -t ghcr.io/marwa-77/devsecops-projet:${{ github.sha }} .
+          docker compose -f docker-compose.staging.yml up -d
+          for i in $(seq 1 30); do curl -sf http://localhost:3000 && break || sleep 5; done
+      - name: ZAP baseline
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:3000 -r zap-report.html -J zap-report.json -I
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-report
+          path: zap/
