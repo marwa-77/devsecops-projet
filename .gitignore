@@ -72,3 +72,5 @@ config/*.yml
 cypress/screenshots/
 rapports/
 rapports-container/
+rapports-dast/
+rapports-dast/
