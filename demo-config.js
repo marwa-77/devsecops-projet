@@ -1,1 +1,0 @@
-const aws_key = "AKIAIOSFODNN7EXAMPLE1234";
