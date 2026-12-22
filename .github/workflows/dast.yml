@@ -28,7 +28,7 @@ jobs:
       - name: ZAP baseline
         run: |
           mkdir -p zap && chmod 777 zap
-          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:3000 -r zap-report.html -J zap-report.json -x zap-report.xml -I
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:3000 -r zap-report.html -J zap-report.json -I
       - uses: actions/upload-artifact@v4
         if: always()
         with:
